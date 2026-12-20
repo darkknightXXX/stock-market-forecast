@@ -41,7 +41,7 @@ function render(){
   $("status").hidden=true;
   $("quality").hidden=$("panel").hidden=false;
   text("company",names[symbol]+" · "+symbol);
-  text("subtitle",(data.source==="snapshot"?"Снимок":"Онлайн")+" на "+date(d)+" · "+data.history.length+" наблюд. · USD");
+  text("subtitle",(data.source==="snapshot"?"Снимок":"Онлайн")+" на "+date(d)+" · "+data.history.length+" "+(data.history.length%10===1 && data.history.length%100!==11?"наблюдение":"набл.")+" · USD");
   text("lastDate","Закрытие "+date(d)); text("last","$"+fmt(last));
   text("endDate","Прогноз на "+date(f));text("end","$"+fmt(end));
   text("delta",(change>0?"+":"")+fmt(change)+" %");$("delta").className=change<0?"down":"up";
