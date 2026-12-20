@@ -82,3 +82,13 @@ def test_future_cannot_change_past(monkeypatch):
     prices[-1] = 2000
     modified, _ = run(prices, 30, 7)
     assert original == modified
+
+
+def test_invalid_output(monkeypatch):
+    monkeypatch.setattr("src.stocker.lstm.EPOCHS", 0)
+    monkeypatch.setattr(
+        "src.stocker.lstm.Stocker.forward",
+        lambda self, x: torch.full((len(x),), float("nan")),
+    )
+    with pytest.raises(ArithmeticError):
+        run(list(range(1, 151)), 30, 7)

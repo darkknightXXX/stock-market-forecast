@@ -2,18 +2,30 @@ from unittest.mock import Mock
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from src.main import app, compute, create_app
 from src.quotes import Symbol, load
 
 
-def test_application():
-    with TestClient(app) as client:
-        assert client.get("/health").json() == {"status": "ok"}
-        assert "Stocker" in client.get("/").text
-        assert client.get("/static/app.js").status_code == 200
-        assert "/api/forecast" in client.get("/openapi.json").json()["paths"]
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+def client_for(application):
+    return httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=application), base_url="http://test"
+    )
+
+
+@pytest.mark.anyio
+async def test_application():
+    async with client_for(app) as client:
+        assert (await client.get("/health")).json() == {"status": "ok"}
+        assert "Stocker" in (await client.get("/")).text
+        assert (await client.get("/static/app.js")).status_code == 200
+        assert "/api/forecast" in (await client.get("/openapi.json")).json()["paths"]
 
 
 @pytest.mark.parametrize(
@@ -26,16 +38,22 @@ def test_application():
         {"symbol": "MSFT", "token": "x"},
     ],
 )
-def test_invalid(payload):
-    with TestClient(app) as client:
-        assert client.post("/api/forecast", json=payload).status_code == 422
+@pytest.mark.anyio
+async def test_invalid(payload):
+    async with client_for(app) as client:
+        assert (await client.post("/api/forecast", json=payload)).status_code == 422
 
 
-def test_real_model_and_cache():
+@pytest.mark.anyio
+async def test_real_model_and_cache():
     compute.cache_clear()
-    with TestClient(app) as client:
+    async with client_for(app) as client:
         responses = [
-            client.post("/api/forecast", json={"symbol": "AAPL", "horizon": n}).json()
+            (
+                await client.post(
+                    "/api/forecast", json={"symbol": "AAPL", "horizon": n}
+                )
+            ).json()
             for n in (7, 30, 90)
         ]
     assert compute.cache_info().hits == 2
@@ -51,11 +69,12 @@ def test_real_model_and_cache():
     ("exc", "status"),
     [(httpx.ReadTimeout("timeout"), 502), (KeyError(), 502), (ArithmeticError(), 503)],
 )
-def test_errors(exc, status):
-    with TestClient(create_app(Mock(side_effect=exc))) as client:
+@pytest.mark.anyio
+async def test_errors(exc, status):
+    async with client_for(create_app(Mock(side_effect=exc))) as client:
         assert (
-            client.post("/api/forecast", json={"symbol": "AAPL"}).status_code == status
-        )
+            await client.post("/api/forecast", json={"symbol": "AAPL"})
+        ).status_code == status
 
 
 def test_live(monkeypatch):
@@ -74,3 +93,17 @@ def test_live(monkeypatch):
     assert len(rows) == 1 and rows[0].close == 34.57
     with pytest.raises(ValueError):
         load(Symbol.TSLA, "live")
+
+
+@pytest.mark.anyio
+async def test_busy_and_trace(monkeypatch):
+    exporter = InMemorySpanExporter()
+    monkeypatch.setattr("src.main.ConsoleSpanExporter", lambda: exporter)
+    lock = Mock()
+    lock.acquire.return_value = False
+    monkeypatch.setattr("src.main.LOCK", lock)
+    async with client_for(create_app(export=True)) as client:
+        response = await client.post("/api/forecast", json={"symbol": "MSFT"})
+    assert response.status_code == 503
+    assert "stocker.forecast" in {s.name for s in exporter.get_finished_spans()}
+    lock.release.assert_not_called()
