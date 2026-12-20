@@ -1,0 +1,8 @@
+services:
+  stocker:
+    image: stocker-itz:local
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      TRACE_CONSOLE: "${TRACE_CONSOLE:-0}"
