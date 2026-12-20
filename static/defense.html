@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stocker · Защита ИТЗ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:clamp(18px,2vw,38px)/1.45 Arial,sans-serif;background:#f8faff;color:#112745}
+section{min-height:100dvh;padding:7vh 8vw 11vh;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+section[hidden]{display:none}section:first-child,section:last-child{background:#102848;color:white}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,6.8vw,130px);letter-spacing:-.05em;line-height:1.04}
+h2{font-size:clamp(29px,3.8vw,76px);letter-spacing:-.04em;line-height:1.1;max-width:23em}
+p{max-width:48em}strong{color:#245ad9}small{font-size:.76em;letter-spacing:.04em}
+section:first-child small,section:last-child small{color:#a7c7ff}
+table{width:100%;border-collapse:collapse;font-size:.9em}td,th{border-bottom:1px solid #cad6eb;text-align:left;padding:.8vh .7vw .8vh 0}
+th{color:#244eac}table.n td,table.n th{text-align:right;font-variant-numeric:tabular-nums}table.n :first-child{text-align:left}
+nav{position:fixed;bottom:2vh;right:4vw;display:flex;align-items:center;gap:14px;color:#23436d;font-size:15px;background:#fff;border:1px solid #d6deef;border-radius:8px;padding:4px 10px}
+button{color:#245ad9;background:transparent;font:inherit;border:0;cursor:pointer;padding:7px}
+button:disabled{color:#a4a8b2}a{color:#2358d6;font-weight:bold}
+.track{display:flex;height:44px;background:#de8319}.train{width:94.01%;background:#255ced}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:4vw}.columns b{display:block;color:#245ad9;font-size:2.4em}
+@media(max-width:680px){section{padding:5vh 5vw 12vh}.columns{grid-template-columns:1fr}table{font-size:15px}nav{bottom:1vh}}
+@media print{@page{size:landscape;margin:0}section,section[hidden]{display:flex;height:100vh;break-after:page;print-color-adjust:exact}nav{display:none}}
+</style></head>
+<body><main>
+<section><small>Индивидуальное творческое задание, вариант 2</small><h1>Прогнозирование<br>цен акций<br>с помощью Stocker</h1><p>Веб-приложение на Python и FastAPI</p></section>
+<section><h2>Помогают ли 20 прошлых цен предсказать следующую?</h2>
+<p>Stocker получает историю дневных закрытий. Простой ориентир для сравнения берёт только последнюю известную цену.</p>
+<div class="columns"><p><b>6 акций</b>Apple, Microsoft, NVIDIA, Alphabet, Amazon и Tesla.</p><p><b>501 сессия</b>Для каждой акции с 19 декабря 2024 года по 18 декабря 2026 года.</p></div><small>Источник данных — дневные закрытия Yahoo Finance в долларах США.</small></section>
+<section><h2>Как запрос проходит через приложение</h2>
+<table><tr><th>Компонент</th><th>Задача</th></tr>
+<tr><td>Браузер</td><td>Пользователь выбирает тикер, источник и горизонт.</td></tr>
+<tr><td>FastAPI и Pydantic</td><td>Сервер проверяет параметры запроса.</td></tr>
+<tr><td>Поставщик данных</td><td>Читает CSV или запрашивает Yahoo Finance.</td></tr>
+<tr><td>Stocker</td><td>Обучает сеть и оценивает следующие закрытия.</td></tr>
+<tr><td>Интерфейс</td><td>Строит график и формирует CSV из одного ответа.</td></tr></table>
+<p>Подмена источника позволяет проверить сбой сети без обращения к биржевым данным.</p></section>
+<section><h2>Последние 30 сессий остаются вне обучения</h2>
+<div class="track" role="img" aria-label="Обучение 471 день, проверка 30 дней"><div class="train"></div></div>
+<div class="columns"><p><b>471 цена</b>На этом участке вычисляем минимум и максимум. Из окон по 20 дней получаем 451 обучающую пару.</p><p><b style="color:#ac520b">30 цен</b>Прогнозируем каждый день по предыдущим фактам и сравниваем оценку с известной ценой.</p></div>
+<small>Контрольный период с 6 ноября по 18 декабря 2026 года.</small></section>
+<section><h2>Как Stocker строит прогноз на несколько сессий</h2>
+<p>В адаптации на PyTorch сеть LSTM использует 50 скрытых элементов. При обучении минимизируем среднюю абсолютную ошибку.</p>
+<div class="columns"><p><strong>Первая сессия</strong><br>Все 20 входных цен известны. Модель выдаёт одну оценку.</p><p><strong>Вторая сессия</strong><br>В окне остаются 19 фактов. Новейшая цена уже взята из прогноза.</p></div>
+<p>После 20 шагов окно целиком состоит из расчётных цен. Ошибка может накапливаться.</p></section>
+<section><h2>Демонстрация на акциях Microsoft</h2>
+<p>Выберем MSFT и семь торговых сессий. Сверим последнюю точку графика со строкой в CSV.</p>
+<p>Во вкладке «Проверка на истории» сравним прогноз с фактической ценой за один день.</p>
+<p><a href="http://127.0.0.1:8000/" target="_blank" rel="noopener">Открыть приложение</a> &nbsp; <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">Открыть API</a></p></section>
+<section><h2>Предыдущее закрытие оказалось точнее по всем шести акциям</h2>
+<p>Средняя абсолютная ошибка в процентах за 30 сессий. Меньшее значение лучше.</p>
+<table class="n"><tr><th>Тикер</th><th>Stocker, %</th><th>Предыдущее закрытие, %</th></tr>
+<tr><td>AAPL</td><td>1,731</td><td>1,078</td></tr>
+<tr><td>MSFT</td><td>2,002</td><td>1,871</td></tr>
+<tr><td>NVDA</td><td>4,904</td><td>4,691</td></tr>
+<tr><td>GOOGL</td><td>2,525</td><td>2,014</td></tr>
+<tr><td>AMZN</td><td>1,838</td><td>1,808</td></tr>
+<tr><td>TSLA</td><td>3,616</td><td>2,915</td></tr></table>
+<small>Расчёты на локальном снимке Yahoo Finance. Горизонт проверки составляет одну сессию.</small></section>
+<section><h2>Как проверяется приложение</h2>
+<div class="columns"><p><b>35 тестов</b>Проверяем входные данные, расчёт ошибок и ответы API. Testcontainers запускает отдельный экземпляр сервиса.</p><p><b>100%</b>Локальное покрытие строк и ветвлений Python в каталоге src. Порог для сборки составляет 80%.</p></div>
+<p>В отдельном тесте меняем последнюю цену. Ни одна контрольная оценка не должна измениться, иначе модель использует будущие данные.</p></section>
+<section><small>Выводы</small><h2>На этом периоде сеть не улучшила простой прогноз</h2>
+<p>Приложение позволяет воспроизвести сравнение и увидеть величину ошибки для каждой акции.</p>
+<p>Следующий эксперимент стоит провести на нескольких периодах рынка и отдельно измерить ошибку на 7, 30 и 90 сессий.</p></section>
+</main><nav><button id="prev">Назад</button><span id="counter"></span><button id="next">Далее</button></nav>
+<script>
+const slides=[...document.querySelectorAll("section")];
+let current=0;
+function show(i){
+ current=Math.max(0,Math.min(slides.length-1,i));
+ slides.forEach((s,j)=>s.hidden=current!==j);
+ document.querySelector("#counter").textContent=(current+1)+" / "+slides.length;
+ document.querySelector("#prev").disabled=current===0;
+ document.querySelector("#next").disabled=current===slides.length-1;
+ scrollTo(0,0);
+}
+document.querySelector("#prev").onclick=()=>show(current-1);
+document.querySelector("#next").onclick=()=>show(current+1);
+addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")show(current+1);
+ if(e.key==="ArrowLeft")show(current-1);
+});
+show(0);
+</script></body></html>
