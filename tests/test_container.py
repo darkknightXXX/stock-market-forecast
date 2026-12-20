@@ -14,7 +14,7 @@ def test_container():
                 try:
                     if client.get("/health").status_code == 200:
                         break
-                except httpx.ConnectError:
+                except httpx.TransportError:
                     pass
                 time.sleep(1)
             else:
