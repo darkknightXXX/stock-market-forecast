@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stocker — Прогноз котировок</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
+</head><body>
+<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#255ced" rx="9"/><path d="M5 22l7-9 5 5 10-12M17 25l10-12" stroke="white" fill="none" stroke-width="2.8"/></svg>Stocker</strong><span>Лаборатория прогнозов</span><a href="/docs">API ↗</a></nav></header>
+<main>
+<section class="intro"><div><small>АКЦИИ США &nbsp; / &nbsp; USD</small><h1>Прогноз котировок</h1></div>
+<label>Источник данных<select id="source"><option value="snapshot">Снимок котировок</option><option value="live">Yahoo Finance · онлайн</option></select></label></section>
+<div class="controls"><div id="symbols" aria-label="Акция"></div>
+<label>Торговых сессий<select id="horizon"><option>7</option><option selected>30</option><option>90</option></select></label></div>
+<div role="status" id="status">Загружаем данные…</div>
+<article id="panel" hidden>
+<div class="head"><div><h2 id="company"></h2><p id="subtitle"></p></div><button id="csv">↓ &nbsp; Скачать CSV</button></div>
+<div class="metrics"><div><span id="lastDate"></span><b id="last"></b></div><div><span id="endDate"></span><b id="end"></b></div><div><span>Изменение по модели</span><b id="delta"></b></div></div>
+<section class="toolbar"><div class="tabs"><button id="prediction">Прогноз</button><button id="check">Проверка на истории</button></div><label id="rangeLabel">Период<select id="range"><option value="63">3 мес.</option><option value="126" selected>6 мес.</option><option value="252">1 год</option><option value="501">2 года</option></select></label></section>
+<div id="plot"><svg id="chart" role="img" aria-label="Динамика цен"></svg><output id="tip" hidden></output></div>
+<div id="legend"><span>Факт</span><span id="series"></span></div>
+</article>
+<article id="quality" hidden><h2>Как модель прошла проверку</h2><p>30 последних сессий. Для каждого дня известны только предыдущие закрытия. Чем меньше ошибка, тем лучше.</p>
+<table><thead><tr><th>Метод</th><th>MAE, $</th><th>MAPE, %</th></tr></thead><tbody id="scores"></tbody></table><p id="verdict"></p>
+<details><summary>Как устроен прогноз и что означают ошибки?</summary><p>Stocker использует сеть LSTM. Она получает 20 цен закрытия и оценивает следующую. Для дальних дат прогнозы возвращаются на вход, поэтому погрешность может накапливаться. MAE — среднее абсолютное отклонение в долларах, MAPE — среднее абсолютное отклонение в процентах от фактической цены. Ошибка за один день не измеряет точность на всём выбранном горизонте.</p></details></article>
+<footer>Учебная модель. Расчёты не являются инвестиционной рекомендацией. Данные Yahoo Finance.</footer>
+</main></body></html>
