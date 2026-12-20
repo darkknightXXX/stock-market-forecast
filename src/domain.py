@@ -61,8 +61,10 @@ class Forecast(BaseModel):
 def score(actual: Sequence[float], predicted: Sequence[float]) -> Score:
     """Рассчитать MAE и MAPE Stocker по парам за одинаковые даты."""
     errors = [abs(a - p) for a, p in zip(actual, predicted, strict=True)]
-    return Score(mae=round(mean(errors), 3),
-                 mape=round(mean(e/a for e,a in zip(errors, actual, strict=True))*100, 3))
+    return Score(
+        mae=round(mean(errors), 3),
+        mape=round(mean(e / a for e, a in zip(errors, actual, strict=True)) * 100, 3),
+    )
 
 
 def validate(history: Series) -> None:
@@ -79,18 +81,35 @@ def validate(history: Series) -> None:
 def sessions(last: date, count: int) -> list[date]:
     """Выбрать следующие торговые дни по календарю американских бирж."""
     start = last + timedelta(days=1)
-    end = last + timedelta(days=count*2+20)
-    calendar = xc.get_calendar("XNYS", start=start.isoformat(),end=end.isoformat())
+    end = last + timedelta(days=count * 2 + 20)
+    calendar = xc.get_calendar("XNYS", start=start.isoformat(), end=end.isoformat())
     return [day.date() for day in calendar.sessions[:count]]
 
 
-def forecast(symbol: Symbol, source: Source, history: Series, horizon: Horizon, model: Model = run) -> Forecast:
+def forecast(
+    symbol: Symbol,
+    source: Source,
+    history: Series,
+    horizon: Horizon,
+    model: Model = run,
+) -> Forecast:
     """Оценить качество на отложенном отрезке и построить прогноз."""
     validate(history)
     prices = [p.close for p in history]
     observed = prices[-HOLDOUT:]
     estimates, future = model(prices, HOLDOUT, horizon)
-    return Forecast(symbol=symbol, source=source, history=history,
-        validation=tuple(Point(p.day,round(v,2)) for p,v in zip(history[-HOLDOUT:],estimates, strict=True)),
-        future=tuple(Point(d,round(v,2)) for d,v in zip(sessions(history[-1].day,horizon),future, strict=True)),
-        model=score(observed, estimates),baseline=score(observed,prices[-HOLDOUT-1:-1]))
+    return Forecast(
+        symbol=symbol,
+        source=source,
+        history=history,
+        validation=tuple(
+            Point(p.day, round(v, 2))
+            for p, v in zip(history[-HOLDOUT:], estimates, strict=True)
+        ),
+        future=tuple(
+            Point(d, round(v, 2))
+            for d, v in zip(sessions(history[-1].day, horizon), future, strict=True)
+        ),
+        model=score(observed, estimates),
+        baseline=score(observed, prices[-HOLDOUT - 1 : -1]),
+    )

@@ -36,7 +36,9 @@ class Stocker(nn.Module):
         return result.flatten()
 
 
-def run(prices: Sequence[float], holdout: int, horizon: int) -> tuple[list[float], list[float]]:
+def run(
+    prices: Sequence[float], holdout: int, horizon: int
+) -> tuple[list[float], list[float]]:
     """Обучить Stocker на префиксе и вернуть контрольные и будущие оценки.
 
     Args:
@@ -65,7 +67,9 @@ def run(prices: Sequence[float], holdout: int, horizon: int) -> tuple[list[float
     optimizer = torch.optim.Adam(model.parameters(), lr=0.003)
     loss = nn.L1Loss()
     for _ in range(EPOCHS):
-        for batch in train[torch.randperm(len(train))].split(BATCH):
+        shuffled = train[torch.randperm(len(train))]
+        for start in range(0, len(train), BATCH):
+            batch = shuffled[start : start + BATCH]
             optimizer.zero_grad()
             loss(model(batch[:, :-1]), batch[:, -1, 0]).backward()
             optimizer.step()
