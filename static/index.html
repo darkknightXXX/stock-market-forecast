@@ -4,7 +4,7 @@
 <title>Stocker — Прогноз котировок</title>
 <link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
 </head><body>
-<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#255ced" rx="9"/><path d="M5 22l7-9 5 5 10-12M17 25l10-12" stroke="white" fill="none" stroke-width="2.8"/></svg>Stocker</strong><span>Лаборатория прогнозов</span><a href="/docs">API ↗</a></nav></header>
+<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#255ced" rx="9"/><path d="M5 22l7-9 5 5 10-12M17 25l10-12" stroke="white" fill="none" stroke-width="2.8"/></svg>Stocker</strong><span>Аналитика акций</span><a href="/docs">API ↗</a></nav></header>
 <main>
 <section class="intro"><div><small>АКЦИИ США &nbsp; / &nbsp; USD</small><h1>Прогноз котировок</h1></div>
 <label>Источник данных<select id="source"><option value="snapshot">Снимок котировок</option><option value="live">Yahoo Finance · онлайн</option></select></label></section>
@@ -18,8 +18,8 @@
 <div id="plot"><svg id="chart" role="img" aria-label="Динамика цен"></svg><output id="tip" hidden></output></div>
 <div id="legend"><span>Факт</span><span id="series"></span></div>
 </article>
-<article id="quality" hidden><h2>Как модель прошла проверку</h2><p>30 последних сессий. Для каждого дня известны только предыдущие закрытия. Чем меньше ошибка, тем лучше.</p>
+<article id="quality" hidden><h2>Точность прогноза</h2><p>Однодневный прогноз за последние 30 сессий.</p>
 <table><thead><tr><th>Метод</th><th>MAE, $</th><th>MAPE, %</th></tr></thead><tbody id="scores"></tbody></table><p id="verdict"></p>
-<details><summary>Как устроен прогноз и что означают ошибки?</summary><p>Stocker использует сеть LSTM. Она получает 20 цен закрытия и оценивает следующую. Для дальних дат прогнозы возвращаются на вход, поэтому погрешность может накапливаться. MAE — среднее абсолютное отклонение в долларах, MAPE — среднее абсолютное отклонение в процентах от фактической цены. Ошибка за один день не измеряет точность на всём выбранном горизонте.</p></details></article>
-<footer>Учебная модель. Расчёты не являются инвестиционной рекомендацией. Данные Yahoo Finance.</footer>
+</article>
+<footer>Расчёты не являются инвестиционной рекомендацией. Данные Yahoo Finance.</footer>
 </main></body></html>

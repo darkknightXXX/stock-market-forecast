@@ -26,7 +26,7 @@ torch.set_num_threads(1)
 
 
 class Request(BaseModel):
-    """Параметры эксперимента."""
+    """Параметры прогноза."""
 
     model_config = ConfigDict(extra="forbid")
     symbol: Symbol
@@ -42,7 +42,7 @@ def compute(symbol: Symbol, source: Source, history: Series) -> Forecast:
 
 def create_app(provider: Provider = load, *, export: bool = False) -> FastAPI:
     """Собрать приложение с подменяемым источником и экспортом спанов."""
-    api = FastAPI(title="Stocker · Прогноз котировок", version="1.0.0")
+    api = FastAPI(title="Stocker · Прогноз котировок", version="1.0.0", redoc_url=None)
     traces = TracerProvider()
     if export:
         traces.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
@@ -52,7 +52,7 @@ def create_app(provider: Provider = load, *, export: bool = False) -> FastAPI:
 
     @api.get("/", include_in_schema=False)
     def home() -> FileResponse:
-        """Открыть панель эксперимента."""
+        """Открыть панель прогноза."""
         return FileResponse(ROOT / "static" / "index.html")
 
     @api.get("/health")
